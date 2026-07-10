@@ -23,6 +23,27 @@ Simply drop `Signal.luau` into your project structure (e.g., `ReplicatedStorage`
 
 ---
 
+## Usage Example
+```luau
+local Signal = require(path.to.Signal)
+
+-- 1. Define a strictly typed signal
+local onCombatEvent = Signal.new<string, number>()
+
+-- 2. Connect a listener
+local connection = onCombatEvent:Connect(function(actionType, damageAmount)
+    if actionType == "Critical" then
+        print("Critical hit for " .. damageAmount .. " damage!")
+    end
+end)
+
+-- 3. Fire the signal
+onCombatEvent:Fire("Critical", 150)
+
+-- 4. Clean up when the listener is no longer needed
+connection:Disconnect()
+```
+
 ## API Reference
 
 ### `Signal.new()`
@@ -30,3 +51,31 @@ Creates and returns a new Signal instance.
 ```luau
 local Signal = require(path.to.Signal)
 local onPlayerLevelUp = Signal.new<Player, number>()
+```
+
+### Signal:Connect(callback: (T...) -> ()) -> Connection
+Connects a function to the signal. Returns a Connection object containing a Disconnect method.
+```luau
+local connection = onPlayerLevelUp:Connect(function(player: Player, newLevel: number)
+    print(player.Name .. " reached level " .. newLevel)
+end)
+```
+
+### Connection:Disconnect()
+Safely severs the connection from the signal, removing its node from the linked list and clearing memory references.
+```luau
+connection:Disconnect()
+```
+
+### Signal:Fire(T...)
+Fires the signal, passing the provided arguments to all connected callbacks asynchronously.
+```
+onPlayerLevelUp:Fire(player, 5)
+```
+
+### Signal:Destroy()
+Clears the internal head and tail references of the linked list, effectively destroying all active connections and readying the signal for garbage collection.
+```luau
+onPlayerLevelUp:Destroy()
+```
+
